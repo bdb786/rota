@@ -232,7 +232,7 @@
     <button id="pay-toggle-btn" onclick="togglePayView()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.35);color:white;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;">&#163; Pay Analysis</button>
     <button id="analysis-toggle-btn" onclick="toggleAnalysisView()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.35);color:white;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;">&#128737; Shift Analysis</button>
     <span id="header-week-label" style="font-size:12px;opacity:0.75;">Week 1</span>
-    <span style="font-size:9px;opacity:0.4;color:white;">v2026-11-19-patterns4</span>
+    <span style="font-size:9px;opacity:0.4;color:white;">v2026-11-30-fy27</span>
     <button id="pdf-btn" onclick="savePDF()" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.4);color:white;padding:5px 14px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;">&#128462; Save as PDF</button>
   </div>
 </div>
@@ -432,24 +432,47 @@
 
 <script>
 // ── ACI BASE HOURS ──────────────────────────────────────────────────────────
-// Per-fiscal-week allocations from the latest ACI Base Hours report (Power BI export, loaded Jul 2026).
+// Per-fiscal-week allocations from the FY2027 ACI Base Hours report (Power BI export, loaded Nov 2026).
 // retail = Assistants + Retail Management (37.50). Weeks not listed fall back to the
 // base week, and both figures can be overridden per week tab in the ACI boxes.
 const ACI_DEFAULT_WEEK = 42; // benchmark week used as the default budget (the figures we always worked to)
+
+// Boots fiscal calendar: weeks run Sunday to Saturday.
+// Anchor confirmed by the store: Week 14 = w/c Sunday 29 Nov 2026, so Week 1 = w/c Sunday 30 Aug 2026.
+const FISCAL_WK1_SUNDAY = "2026-08-30";
+
+// Work out the Boots fiscal week number for a given week-commencing Sunday.
+function bootsWeekForDate(isoDate) {
+  if (!isoDate) return null;
+  const [y1, m1, d1] = FISCAL_WK1_SUNDAY.split("-").map(Number);
+  const [y2, m2, d2] = isoDate.split("-").map(Number);
+  const base = Date.UTC(y1, m1 - 1, d1);
+  const when = Date.UTC(y2, m2 - 1, d2);
+  const weeks = Math.floor((when - base) / 604800000);      // 7 days in ms
+  const wk = ((weeks % 52) + 52) % 52 + 1;                  // wrap into 1..52
+  return wk;
+}
+
+// And the reverse: the week-commencing Sunday for a fiscal week in the current year
+function dateForBootsWeek(wk) {
+  const [y, m, d] = FISCAL_WK1_SUNDAY.split("-").map(Number);
+  const dt = new Date(y, m - 1, d + (wk - 1) * 7);
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+}
 const ACI_TABLE = {
   1:{p:204.25,r:181.75},  2:{p:202.25,r:180.75},  3:{p:201.25,r:175.25},  4:{p:217.25,r:192.50},
   5:{p:218.50,r:180.25},  6:{p:240.00,r:195.50},  7:{p:232.75,r:185.25},  8:{p:231.50,r:192.50},
-  9:{p:222.75,r:199.50}, 10:{p:215.00,r:188.75}, 11:{p:200.75,r:194.75}, 12:{p:207.75,r:193.00},
- 13:{p:208.25,r:207.00}, 14:{p:206.00,r:207.00}, 15:{p:213.75,r:201.25}, 16:{p:213.75,r:203.25},
- 17:{p:206.75,r:177.50}, 18:{p:209.75,r:191.50}, 19:{p:206.25,r:200.50}, 20:{p:202.25,r:187.00},
- 21:{p:205.25,r:186.75}, 22:{p:206.75,r:189.50}, 23:{p:204.25,r:184.75}, 24:{p:205.50,r:189.50},
- 25:{p:202.25,r:180.75}, 26:{p:208.00,r:191.25}, 27:{p:211.25,r:195.25}, 28:{p:213.75,r:198.25},
- 29:{p:203.25,r:178.50}, 30:{p:199.75,r:172.75}, 31:{p:197.75,r:155.75}, 32:{p:199.25,r:177.25},
- 33:{p:208.75,r:184.75}, 34:{p:210.50,r:195.75}, 35:{p:211.75,r:199.00}, 36:{p:200.25,r:176.25},
- 37:{p:207.00,r:181.00}, 38:{p:212.00,r:200.25}, 39:{p:209.75,r:193.25}, 40:{p:206.75,r:187.75},
- 41:{p:204.00,r:180.50}, 42:{p:220.75,r:208.25}, 43:{p:211.25,r:192.00}, 44:{p:209.50,r:194.75},
- 45:{p:212.50,r:192.50}, 46:{p:210.75,r:193.00}, 47:{p:208.50,r:186.75}, 48:{p:207.25,r:191.00},
- 49:{p:205.50,r:177.75}, 50:{p:211.00,r:192.75}, 51:{p:208.25,r:182.25}, 52:{p:202.00,r:182.75},
+  9:{p:222.75,r:199.50}, 10:{p:215.00,r:188.75}, 11:{p:202.75,r:197.25}, 12:{p:210.00,r:195.50},
+ 13:{p:206.75,r:205.00}, 14:{p:208.50,r:210.25}, 15:{p:215.25,r:204.50}, 16:{p:214.75,r:204.75},
+ 17:{p:206.25,r:176.25}, 18:{p:207.25,r:188.00}, 19:{p:210.25,r:206.50}, 20:{p:204.25,r:190.00},
+ 21:{p:204.00,r:185.00}, 22:{p:208.50,r:193.00}, 23:{p:204.50,r:185.25}, 24:{p:207.75,r:192.50},
+ 25:{p:202.50,r:181.00}, 26:{p:208.00,r:191.50}, 27:{p:214.25,r:196.75}, 28:{p:211.75,r:195.25},
+ 29:{p:204.25,r:180.50}, 30:{p:199.75,r:172.50}, 31:{p:197.00,r:154.75}, 32:{p:198.25,r:176.25},
+ 33:{p:208.00,r:184.50}, 34:{p:206.25,r:190.50}, 35:{p:210.75,r:197.50}, 36:{p:199.75,r:175.75},
+ 37:{p:207.50,r:181.50}, 38:{p:210.75,r:197.50}, 39:{p:205.50,r:187.25}, 40:{p:206.50,r:187.25},
+ 41:{p:204.00,r:180.50}, 42:{p:220.00,r:207.50}, 43:{p:208.00,r:187.50}, 44:{p:210.00,r:195.25},
+ 45:{p:210.50,r:189.75}, 46:{p:209.00,r:190.75}, 47:{p:206.50,r:185.75}, 48:{p:206.50,r:190.00},
+ 49:{p:204.75,r:175.50}, 50:{p:208.25,r:189.50}, 51:{p:206.25,r:179.50}, 52:{p:202.25,r:182.75},
 };
 let aciByWeek = {}; // manual overrides per week tab: { weekIndex: { p, r } }
 
@@ -584,6 +607,7 @@ const LOCUM_RATE_EST = 20.14; // pharmacist rate used as locum cost estimate
 
 // STAFF_ALL holds everyone including leavers; STAFF is the active team used everywhere else.
 let staffRevisionApplied = false;
+let calendarRevisionApplied = false;
 let STAFF_ALL = JSON.parse(JSON.stringify(DEFAULT_STAFF));
 let STAFF = [];
 
@@ -787,11 +811,30 @@ let weekNotes = {}; // { weekIndex: { sun:"", mon:"", ... } }
 
 function saveProgress() {
   try {
-    const data = { weekData, weekDates, weekNotes, aciByWeek, bootsWeekNums, staffAll: STAFF_ALL, staffRev: STAFF_REV, totalWeeks: TOTAL_WEEKS, savedAt: new Date().toLocaleTimeString("en-GB") };
+    const data = { weekData, weekDates, weekNotes, aciByWeek, bootsWeekNums, staffAll: STAFF_ALL, staffRev: STAFF_REV, calendarRev: CALENDAR_REV, totalWeeks: TOTAL_WEEKS, savedAt: new Date().toLocaleTimeString("en-GB") };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     const el = document.getElementById("save-indicator");
     if (el) { el.textContent = "✓ Saved " + data.savedAt; el.style.opacity=1; setTimeout(()=>el.style.opacity=0.5, 2000); }
   } catch(e) { console.warn("Save failed:", e); }
+}
+
+// Boots week numbers saved before the FY2027 calendar was confirmed can be out of
+// step. Dates are the ground truth, so recompute the numbers from them, once.
+const CALENDAR_REV = 1;
+
+function applyCalendarRevision(savedRev) {
+  if (savedRev >= CALENDAR_REV) return false;
+  let changed = false;
+  Object.keys(weekDates).forEach(w => {
+    const d = weekDates[w];
+    if (!d) return;
+    const wk = bootsWeekForDate(d);
+    if (wk && String(wk) !== String(bootsWeekNums[w] || "")) {
+      bootsWeekNums[w] = String(wk);
+      changed = true;
+    }
+  });
+  return changed;
 }
 
 function applyStaffRevision(savedRev) {
@@ -874,6 +917,7 @@ function loadProgress() {
     if (data.totalWeeks)    TOTAL_WEEKS   = data.totalWeeks;
     if (data.staffAll && data.staffAll.length) { STAFF_ALL = data.staffAll; refreshStaff(); }
     if (applyStaffRevision(data.staffRev || 0)) staffRevisionApplied = true;
+    if (applyCalendarRevision(data.calendarRev || 0)) calendarRevisionApplied = true;
     migrateStaffRenames();
     return data.savedAt || true;
   } catch(e) { return false; }
@@ -893,7 +937,7 @@ function clearProgress() {
 // ── BACKUP EXPORT / IMPORT ──────────────────────────────────────────────────
 function exportBackup() {
   try {
-    const data = { weekData, weekDates, weekNotes, aciByWeek, bootsWeekNums, staffAll: STAFF_ALL, staffRev: STAFF_REV, totalWeeks: TOTAL_WEEKS,
+    const data = { weekData, weekDates, weekNotes, aciByWeek, bootsWeekNums, staffAll: STAFF_ALL, staffRev: STAFF_REV, calendarRev: CALENDAR_REV, totalWeeks: TOTAL_WEEKS,
                    exportedAt: new Date().toISOString(), tool: "store1478-rota" };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -931,6 +975,7 @@ function importBackup() {
         bootsWeekNums = data.bootsWeekNums || {};
         if (data.staffAll && data.staffAll.length) { STAFF_ALL = data.staffAll; refreshStaff(); }
         applyStaffRevision(data.staffRev || 0);
+        applyCalendarRevision(data.calendarRev || 0);
         TOTAL_WEEKS   = data.totalWeeks    || 3;
         migrateStaffRenames();
         currentWeek = 1;
@@ -1325,6 +1370,14 @@ function switchWeek(w) {
 function updateWeekDate() {
   const val = document.getElementById("week-date").value;
   weekDates[currentWeek] = val;
+  // Derive the Boots week number from the date so it cannot drift out of step
+  const wk = bootsWeekForDate(val);
+  if (wk) {
+    bootsWeekNums[currentWeek] = String(wk);
+    populateBootsWkDropdown();
+    populateAciInputs();
+    recalcAll();
+  }
   updateDateDisplay(val);
   buildTabs();
   saveProgress();
@@ -1437,12 +1490,24 @@ const WEEK_DEFAULTS = {
   },
 };
 
-// Try loading saved progress first; fall back to the three printed weeks
+// The Sunday that starts the week we are in right now
+function todaysWeekCommencing() {
+  const t = new Date(); t.setHours(0,0,0,0);
+  const s = new Date(t); s.setDate(t.getDate() - t.getDay());   // getDay(): 0 = Sunday
+  return `${s.getFullYear()}-${String(s.getMonth()+1).padStart(2,"0")}-${String(s.getDate()).padStart(2,"0")}`;
+}
+
+// Try loading saved progress first; otherwise start on the current fiscal week
 const savedAt = loadProgress();
 if (!savedAt) {
-  for (let w = 1; w <= 3; w++) weekData[w] = copyShifts(WEEK_DEFAULTS[w]);
-  weekDates     = { 1:"2026-07-05", 2:"2026-07-12", 3:"2026-07-19" };
-  bootsWeekNums = { 1:"45", 2:"46", 3:"47" };
+  // Start on the current fiscal week and the two that follow
+  const startWk = bootsWeekForDate(todaysWeekCommencing()) || 14;
+  for (let w = 1; w <= 3; w++) {
+    weekData[w]      = {};
+    const wk         = ((startWk - 1 + (w - 1)) % 52) + 1;
+    weekDates[w]     = dateForBootsWeek(wk);
+    bootsWeekNums[w] = String(wk);
+  }
   TOTAL_WEEKS = 3;
 }
 
@@ -1453,11 +1518,14 @@ updateBackupChip();
 
 // If the saved browser data was brought up to date with the current payroll
 // figures on this load, persist it straight away and say so once.
-if (staffRevisionApplied) {
+if (staffRevisionApplied || calendarRevisionApplied) {
   saveProgress();
   const n = document.createElement("div");
   n.style.cssText = "background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid #2563eb;border-radius:6px;padding:9px 14px;margin-top:10px;font-size:12px;color:#1e3a8a;display:flex;align-items:center;gap:10px;";
-  n.innerHTML = '<span>\u2139\uFE0F</span><span><strong>Team updated from payroll (Nov 2026).</strong> Rates, contracted hours, new starters and leavers have been applied. Open <strong>\u{1F465} Team</strong> to set normal working days for the new starters.</span><span style="margin-left:auto;cursor:pointer;font-weight:700;opacity:0.6;" onclick="this.parentNode.remove()">\u2715</span>';
+  const bits = [];
+  if (staffRevisionApplied)    bits.push("<strong>Team updated from payroll.</strong> Rates, contracted hours, starters and leavers applied.");
+  if (calendarRevisionApplied) bits.push("<strong>Boots week numbers re-dated to the FY2027 calendar</strong> (Week 1 = w/c 30 Aug 2026). Your shifts and dates are unchanged.");
+  n.innerHTML = '<span>\u2139\uFE0F</span><span>' + bits.join(" ") + '</span><span style="margin-left:auto;cursor:pointer;font-weight:700;opacity:0.6;" onclick="this.parentNode.remove()">\u2715</span>';
   const anchor = document.getElementById("payroll-banner");
   if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(n, anchor);
 }
@@ -2355,6 +2423,35 @@ function buildPdfHtmlForCurrentWeek() {
   return html;
 }
 
+// A4 landscape, 5mm margins: the image is scaled so 1123px of width becomes
+// 287mm, which leaves 200mm of height -- about 783px. Anything taller spills
+// onto a second page, so shrink the type and padding just enough to fit.
+const PDF_MAX_H = 780;
+
+function scalePdfHtml(html, k) {
+  if (k >= 0.999) return html;
+  const f = v => (parseFloat(v) * k).toFixed(2);
+  return html
+    .replace(/font-size:([\d.]+)px/g, (m, v) => "font-size:" + f(v) + "px")
+    .replace(/padding:([\d.]+)px ([\d.]+)px/g, (m, a, b) => "padding:" + f(a) + "px " + f(b) + "px")
+    .replace(/padding:([\d.]+)px(?![\d.\s]*px)/g, (m, a) => "padding:" + f(a) + "px");
+}
+
+// Measure the built page at its real width and shrink it if it would spill.
+function fitPdfHtml(html) {
+  const probe = document.createElement("div");
+  probe.className = "pdf-render-container";
+  probe.style.cssText = "position:fixed;left:-9999px;top:0;z-index:-1;width:" + PDF_A4_W + "px;";
+  probe.innerHTML = html;
+  document.body.appendChild(probe);
+  const h = probe.firstElementChild ? probe.firstElementChild.scrollHeight : 0;
+  probe.remove();
+  if (!h || h <= PDF_MAX_H) return html;
+  // Height scales roughly with the type/padding factor, with a little safety
+  const k = Math.max(0.55, (PDF_MAX_H / h) * 0.985);
+  return scalePdfHtml(html, k);
+}
+
 function renderPdf(innerHtml, filename, btn, btnLabel) {
   document.querySelectorAll(".pdf-render-container").forEach(el => el.remove());
 
@@ -2394,7 +2491,7 @@ function savePDF() {
   const dateLabel = document.getElementById("date-display").textContent || "";
   const filename  = `Store1478_Rota_${weekLabel.replace(/\s/g,"")}_${dateLabel.replace(/[^a-zA-Z0-9]/g,"_")||"draft"}.pdf`;
 
-  const html = buildPdfHtmlForCurrentWeek();
+  const html = fitPdfHtml(buildPdfHtmlForCurrentWeek());
   renderPdf(html, filename, btn, "🗎 Save as PDF");
 }
 
@@ -2411,7 +2508,7 @@ function savePDFAllWeeks() {
   try {
     for (let w = 1; w <= TOTAL_WEEKS; w++) {
       switchWeek(w); // synchronous rebuild of the table for this week
-      pages.push(buildPdfHtmlForCurrentWeek());
+      pages.push(fitPdfHtml(buildPdfHtmlForCurrentWeek()));
     }
   } finally {
     switchWeek(origWeek);
