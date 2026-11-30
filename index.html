@@ -111,6 +111,7 @@
   .shift-cell input.holiday-shift  { background: #fffde7 !important; border-color: #ffe082 !important; font-weight: 700; color: #7a4f00 !important; text-transform: uppercase; letter-spacing: 1px; }
   .shift-cell input.unpaid-shift   { background: #fdf2f5 !important; border-color: #f8bbd0 !important; font-weight: 700; color: #880e4f !important; text-transform: uppercase; letter-spacing: 1px; }
   .shift-cell input.sick-shift     { background: #faf4ff !important; border-color: #e1bee7 !important; font-weight: 700; color: #4a148c !important; text-transform: uppercase; letter-spacing: 1px; }
+  .shift-cell input.refit-shift { background: #fff1e0 !important; border-color: #fb923c !important; font-weight: 700; color: #9a3412 !important; }
   .shift-cell input.off-rota-cell { background: transparent !important; color: transparent !important; cursor: default; border: none !important; }
 
   .hours-total-cell { text-align: center; padding: 5px 6px; font-weight: 700; font-size: 12px; min-width: 54px; background: #e8f4fd !important; color: var(--boots-navy); }
@@ -133,7 +134,7 @@
   @media print {
     body { background: white; padding: 4px; min-width: unset; font-size: 10px; }
     .page-header { border-radius: 0; padding: 6px 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .week-tabs, .week-date-row, .legend, .summary-footer, .help-text, #pay-panel, #aci-table-panel, #payroll-banner, #coverage-panel, #keyholder-panel, #analysis-toggle-row { display: none !important; }
+    .week-tabs, .week-date-row, .legend, .summary-footer, .help-text, #pay-panel, #aci-table-panel, #payroll-banner, #coverage-panel, #keyholder-panel, #analysis-toggle-row, #refit-panel { display: none !important; }
     .table-wrap { border: none; border-radius: 0; overflow: visible; }
     table { min-width: unset; width: 100%; }
 
@@ -230,9 +231,10 @@
     <span id="save-indicator" style="font-size:10px;opacity:0.5;transition:opacity 0.5s;color:white;"></span>
     <button onclick="clearProgress()" title="Clear this week's shifts only" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.25);color:rgba(255,255,255,0.7);padding:4px 10px;border-radius:4px;cursor:pointer;font-size:11px;">Clear Week</button>
     <button id="pay-toggle-btn" onclick="togglePayView()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.35);color:white;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;">&#163; Pay Analysis</button>
+    <button id="refit-toggle-btn" onclick="toggleRefitView()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.35);color:white;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;">&#128296; Refit</button>
     <button id="analysis-toggle-btn" onclick="toggleAnalysisView()" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.35);color:white;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;">&#128737; Shift Analysis</button>
     <span id="header-week-label" style="font-size:12px;opacity:0.75;">Week 1</span>
-    <span style="font-size:9px;opacity:0.4;color:white;">v2026-11-30-fy27</span>
+    <span style="font-size:9px;opacity:0.4;color:white;">v2026-11-30-refit</span>
     <button id="pdf-btn" onclick="savePDF()" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.4);color:white;padding:5px 14px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;">&#128462; Save as PDF</button>
   </div>
 </div>
@@ -311,6 +313,7 @@
     <div class="legend-swatch" style="background:#fdf4ff;border-color:#9c27b0;color:#4a148c;">S</div>
     <span>Sick &mdash; counts hrs</span>
   </div>
+  <div class="legend-item"><span class="legend-swatch" style="background:#fff1e0;border-color:#fb923c;color:#9a3412;">R 18-19</span> Refit task</div>
   <div class="legend-item" style="margin-left:auto;color:var(--muted);">Blank = day off &nbsp;|&nbsp; Green = under ACI &nbsp;|&nbsp; Red = over ACI &nbsp;|&nbsp; Dom &amp; Raza off-rota (hours auto-included) &nbsp;|&nbsp; Locum pharmacist Sat &amp; Sun in Pharmacy totals</div>
 </div>
 
@@ -351,7 +354,7 @@
 
 <div class="summary-footer" id="summary-footer"></div>
 <div class="help-text">
-  Enter shifts as <strong>HH:MM-HH:MM</strong>. &nbsp;|&nbsp; <strong>H</strong> = Holiday (person's standard hours for that day) &nbsp;|&nbsp; <strong>UNPAID</strong> = Unpaid Leave (zero hrs) &nbsp;|&nbsp; <strong>S</strong> = Sick (standard hours for that day) &nbsp;|&nbsp; <strong>Part H</strong> = enter a number (e.g. 3.5) to top up a short day with holiday pay &nbsp;|&nbsp; Blank = day off. &nbsp;|&nbsp; Breaks: Sun &minus;30 min &nbsp;|&nbsp; Mon&ndash;Sat &gt;6h &minus;1 hr &nbsp;|&nbsp; Yasin no break. &nbsp;|&nbsp; <strong>Progress saves automatically.</strong>
+  Enter shifts as <strong>HH:MM-HH:MM</strong>. &nbsp;|&nbsp; <strong>R</strong> before a time marks it as refit work, e.g. <strong>R 06:00-08:00</strong>. &nbsp;|&nbsp; <strong>H</strong> = Holiday (person's standard hours for that day) &nbsp;|&nbsp; <strong>UNPAID</strong> = Unpaid Leave (zero hrs) &nbsp;|&nbsp; <strong>S</strong> = Sick (standard hours for that day) &nbsp;|&nbsp; <strong>Part H</strong> = enter a number (e.g. 3.5) to top up a short day with holiday pay &nbsp;|&nbsp; Blank = day off. &nbsp;|&nbsp; Breaks: Sun &minus;30 min &nbsp;|&nbsp; Mon&ndash;Sat &gt;6h &minus;1 hr &nbsp;|&nbsp; Yasin no break. &nbsp;|&nbsp; <strong>Progress saves automatically.</strong>
 </div>
 
 <!-- PAY ANALYSIS PANEL -->
@@ -394,6 +397,22 @@
   </div>
   <div style="background:white;border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:14px 16px;">
     <div id="aci-table-body" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(440px, 1fr));gap:14px;align-items:start;"></div>
+  </div>
+</div>
+
+<!-- REFIT / MYINTERVENTION PANEL -->
+<div id="refit-panel" style="display:none;margin-top:16px;">
+  <div style="background:#9a3412;color:white;padding:12px 18px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;">
+    <span style="font-size:15px;font-weight:700;">&#128296; MyRefit Funded Hours</span>
+    <span style="font-size:11px;opacity:0.8;">On site 25 Jan to 14 Feb 2027 &bull; go live 15 Feb</span>
+  </div>
+  <div style="background:white;border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:16px 18px;">
+    <div id="refit-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:16px;"></div>
+    <div id="refit-log"></div>
+    <div id="refit-roles" style="margin-top:16px;"></div>
+    <div style="font-size:10px;color:var(--muted);margin-top:12px;padding:8px 10px;background:#fff7ed;border-radius:4px;border-left:3px solid #fb923c;">
+      Type <strong>R</strong> before a time to book someone onto a refit task, e.g. <strong>R 06:00-08:00</strong>. Those hours are paid and counted as normal, show in orange on screen and carry the R onto the printed rota, and are listed below as your record of who did what. Print this panel or the week PDF as evidence for the Additional Funding Tracker.
+    </div>
   </div>
 </div>
 
@@ -440,6 +459,44 @@ const ACI_DEFAULT_WEEK = 42; // benchmark week used as the default budget (the f
 // Boots fiscal calendar: weeks run Sunday to Saturday.
 // Anchor confirmed by the store: Week 14 = w/c Sunday 29 Nov 2026, so Week 1 = w/c Sunday 30 Aug 2026.
 const FISCAL_WK1_SUNDAY = "2026-08-30";
+
+// ── MYREFIT / MYINTERVENTION ───────────────────────────────────────────────
+// On site Mon 25 Jan to Sun 14 Feb 2027, go live Mon 15 Feb 2027.
+// Funded hours from the MyRefit Additional Funding email, deployed by stage.
+const REFIT = {
+  onSite: { start: "2027-01-25", end: "2027-02-14" },
+  goLive: "2027-02-15",
+  stages: [
+    { key:"pre",    label:"Pre-Intervention",  weeks:[19,20,21], hours:112.5,
+      note:"Fit for Intervention, stock &amp; showmaterial sortation, readiness calls" },
+    { key:"during", label:"During (on site)",  weeks:[22,23,24], hours:337.5,
+      note:"Sortation, recalls, sales plan, fit for trade, handover, snagging, customer support" },
+    { key:"post",   label:"Post-Intervention", weeks:[25,26],    hours:150.0,
+      note:"Outstanding recalls, reordered showmaterial, snagging, upskilling, handover" },
+  ],
+  // Per-role allocation, for the Additional Funding Tracker
+  roles: [
+    { role:"Local Transformation Lead (Dan)", pre:37.5, perWeek:37.5, post:37.5 },
+    { role:"Customer Advisor Supporting",     pre:75.0, perWeek:37.5, post:75.0 },
+    { role:"Customer Ambassador",             pre:0.0,  perWeek:37.5, post:37.5 },
+  ],
+  // Boots Properties credit for destocking/restocking the gondola (Vicki Steyert).
+  // Confirm in writing that this is credited on top of the funding above.
+  gondola: { hours:24.0, nights:"Thu 28 to Sun 31 Jan 2027", confirmed:false },
+};
+
+// Funded hours available in each fiscal week
+function refitAllocationForWeek(wk) {
+  if (!wk) return 0;
+  for (const s of REFIT.stages) {
+    if (s.weeks.includes(wk)) return s.hours / s.weeks.length;
+  }
+  return 0;
+}
+function refitStageForWeek(wk) {
+  for (const s of REFIT.stages) if (s.weeks.includes(wk)) return s;
+  return null;
+}
 
 // Work out the Boots fiscal week number for a given week-commencing Sunday.
 function bootsWeekForDate(isoDate) {
@@ -506,7 +563,8 @@ function populateAciInputs() {
   const ti = document.getElementById("aci-total");
   if (pi) pi.value = aci.pharmacy;
   if (ri) ri.value = aci.retail;
-  if (ti) ti.innerHTML = `= ${aci.total.toFixed(2)}h (${aci.src}) &nbsp;·&nbsp; &asymp; ${fmtGBP(aci.pharmacy*PH_RATE)} Ph / ${fmtGBP(aci.retail*RT_RATE)} Rt`;
+  const upl = refitAllocationForWeek(parseInt(bootsWeekNums[currentWeek]));
+  if (ti) ti.innerHTML = `= ${aci.total.toFixed(2)}h (${aci.src})${upl ? ` <span style="color:#9a3412;font-weight:700;">+${upl.toFixed(2)}h refit</span>` : ""} &nbsp;·&nbsp; &asymp; ${fmtGBP(aci.pharmacy*PH_RATE)} Ph / ${fmtGBP(aci.retail*RT_RATE)} Rt`;
   const pl = document.getElementById("payroll-wk-label");
   if (pl) {
     const bw = parseInt(bootsWeekNums[currentWeek]);
@@ -715,6 +773,14 @@ for (let w = 1; w <= 3; w++) {
 }
 let currentWeek = 1;
 
+// A shift typed with a leading R is refit work, e.g. "R 06:00-08:00"
+function splitRefit(val) {
+  if (!val) return { isRefit:false, core:val };
+  const m = String(val).trim().match(/^R\s*[:\-]?\s*(.+)$/i);
+  return m ? { isRefit:true, core:m[1].trim() } : { isRefit:false, core:String(val).trim() };
+}
+function isRefitShift(val) { return splitRefit(val).isRefit; }
+
 function absenceType(val) {
   if (!val) return null;
   const v = val.trim().toUpperCase();
@@ -726,6 +792,9 @@ function absenceType(val) {
 
 function normaliseShift(val) {
   if (!val || !val.trim()) return val;
+  // Keep the refit marker, tidy the time that follows it
+  const rf = splitRefit(val);
+  if (rf.isRefit) return "R " + normaliseShift(rf.core);
   const v = val.trim();
   // Already correct HH:MM-HH:MM -- leave it
   if (/^\d{1,2}:\d{2}\s*[-\u2013]\s*\d{1,2}:\d{2}$/.test(v)) return v;
@@ -778,8 +847,13 @@ function holidayHours(name, day, contracted, dailyHrs, noBreak) {
 }
 
 function parseShift(val, day, noBreak, contracted, dailyHrs, name) {
-  if (!val || !val.trim()) return { hrs:0, absence:null };
+  if (!val || !val.trim()) return { hrs:0, absence:null, refit:false };
   val = normaliseShift(val); // auto-fix missing colons
+  const rf = splitRefit(val);
+  if (rf.isRefit) {
+    const inner = parseShift(rf.core, day, noBreak, contracted, dailyHrs, name);
+    return { hrs: inner.hrs, absence: inner.absence, refit: true };
+  }
   const absence = absenceType(val);
   if (absence === "H" || absence === "S") {
     const hrs = name ? holidayHours(name, day, contracted, dailyHrs, noBreak) : dailyHrs;
@@ -1026,9 +1100,10 @@ function fmtHrs(h)  { if (!h || h===0) return "\u2013"; return h%1===0 ? h.toFix
 function fmtDiff(d) { if (Math.abs(d)<0.01) return "\u2713"; return (d>0?"+":"")+d.toFixed(2); }
 
 function styleInput(el, day) {
-  el.classList.remove("has-shift","sunday-shift","saturday-shift","holiday-shift","unpaid-shift","sick-shift");
+  el.classList.remove("has-shift","sunday-shift","saturday-shift","holiday-shift","unpaid-shift","sick-shift","refit-shift");
   const val = el.value.trim();
   if (!val) return;
+  if (isRefitShift(val)) { el.classList.add("refit-shift"); return; }
   const ab = absenceType(val);
   if (ab==="H")      { el.classList.add("holiday-shift"); return; }
   if (ab==="UNPAID") { el.classList.add("unpaid-shift");  return; }
@@ -1134,7 +1209,7 @@ function buildTable() {
         cells+=`<td class="${cls}"><input class="off-rota-cell" placeholder="" disabled></td>`;
       } else {
         const ab=absenceType(val);
-        const inputCls=val?(ab==="H"?"holiday-shift":ab==="UNPAID"?"unpaid-shift":ab==="S"?"sick-shift":isSun?"sunday-shift":isSat?"saturday-shift":"has-shift"):"";
+        const inputCls=val?(isRefitShift(val)?"refit-shift":ab==="H"?"holiday-shift":ab==="UNPAID"?"unpaid-shift":ab==="S"?"sick-shift":isSun?"sunday-shift":isSat?"saturday-shift":"has-shift"):"";
         cells+=`<td class="${cls}"><input type="text" value="${val}" class="${inputCls}" placeholder="09:00-17:30" data-name="${s.name}" data-day="${dk}" onchange="onShiftChange(this)" oninput="styleInput(this,'${dk}')"></td>`;
       }
     });
@@ -1275,9 +1350,11 @@ function updatePayrollBanner(pharm, retail, aci) {
   const el = document.getElementById("payroll-banner");
   if (!el) return;
 
-  // The over/under/even verdict is ALWAYS against the Week 42 benchmark
+  // The over/under/even verdict is ALWAYS against the Week 42 benchmark,
+  // plus the MyRefit funded hours in the weeks they apply to (all retail roles).
   const b42 = ACI_TABLE[ACI_DEFAULT_WEEK];
-  aci = { pharmacy: b42.p, retail: b42.r, total: b42.p + b42.r };
+  const uplift = refitAllocationForWeek(parseInt(bootsWeekNums[currentWeek]));
+  aci = { pharmacy: b42.p, retail: b42.r + uplift, total: b42.p + b42.r + uplift };
 
   // £ spend per group: staff at real rates on actual hours; locum estimate goes to Pharmacy
   let phGBP = (LOCUM_PHARM.sun + LOCUM_PHARM.sat) * LOCUM_RATE_EST, rtGBP = 0;
@@ -1308,8 +1385,8 @@ function updatePayrollBanner(pharm, retail, aci) {
   el.style.cssText = "display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px;";
   el.innerHTML =
     seg("Pharmacy &middot; vs Wk 42 ACI", pharm,  aci.pharmacy, phGBP,        aci.pharmacy * PH_RATE) +
-    seg("Retail &middot; vs Wk 42 ACI",   retail, aci.retail,   rtGBP,        aci.retail   * RT_RATE) +
-    seg("Total &middot; vs Wk 42 ACI",    pharm + retail, aci.total, phGBP + rtGBP, aci.pharmacy * PH_RATE + aci.retail * RT_RATE);
+    seg("Retail &middot; vs Wk 42 ACI" + (uplift ? " +refit" : ""), retail, aci.retail, rtGBP, aci.retail * RT_RATE) +
+    seg("Total &middot; vs Wk 42 ACI" + (uplift ? " +refit" : ""), pharm + retail, aci.total, phGBP + rtGBP, aci.pharmacy * PH_RATE + aci.retail * RT_RATE);
 }
 
 function buildTabs() {
@@ -1750,6 +1827,7 @@ function toggleAnalysisView() {
   document.getElementById("analysis-toggle-btn").style.background =
     analysisViewOpen ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.12)";
   if (analysisViewOpen) { buildCoverageAnalysis(); buildKeyHolderSuggestions(); }
+  if (refitViewOpen) buildRefitPanel();
 }
 
 function getShiftsForDay(dk) {
@@ -2224,6 +2302,149 @@ function deleteStaffMember(i) {
   Object.keys(weekData).forEach(w => { if (weekData[w]) delete weekData[w][s.name]; });
   STAFF_ALL.splice(i, 1);
   refreshStaff(); saveProgress(); renderStaffList(); buildTable();
+}
+
+
+// ── REFIT TRACKING ──────────────────────────────────────────────────────────
+let refitViewOpen = false;
+
+function toggleRefitView() {
+  refitViewOpen = !refitViewOpen;
+  document.getElementById("refit-panel").style.display = refitViewOpen ? "block" : "none";
+  document.getElementById("refit-toggle-btn").style.background =
+    refitViewOpen ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.12)";
+  if (refitViewOpen) buildRefitPanel();
+}
+
+// Every refit shift booked across all week tabs
+function collectRefitShifts() {
+  const DAY_LABELS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const out = [];
+  for (let w = 1; w <= TOTAL_WEEKS; w++) {
+    const wkNum = parseInt(bootsWeekNums[w]) || null;
+    const wcDate = weekDates[w] || "";
+    STAFF_ALL.forEach(s => {
+      const days = (weekData[w] || {})[s.name] || {};
+      DAY_KEYS.forEach((dk, di) => {
+        const raw = (days[dk] || "").trim();
+        if (!raw || !isRefitShift(raw)) return;
+        const { hrs } = parseShift(raw, DAY_LABELS[di], s.noBreak, s.contracted, s.dailyHrs, s.name);
+        let dateLabel = "";
+        if (wcDate) {
+          const [y, m, d] = wcDate.split("-").map(Number);
+          const dt = new Date(y, m - 1, d + di);
+          dateLabel = dt.toLocaleDateString("en-GB", { day:"numeric", month:"short" });
+        }
+        out.push({ tab:w, wkNum, day:DAY_LABELS[di], dateLabel,
+                   name:s.name, group:s.group, shift:normaliseShift(raw), hrs,
+                   stage: refitStageForWeek(wkNum) });
+      });
+    });
+  }
+  return out;
+}
+
+function buildRefitPanel() {
+  const shifts = collectRefitShifts();
+  const used = {};
+  REFIT.stages.forEach(s => used[s.key] = 0);
+  let unassigned = 0;
+  shifts.forEach(r => {
+    if (r.stage) used[r.stage.key] += r.hrs; else unassigned += r.hrs;
+  });
+
+  // Summary cards per stage
+  const cards = REFIT.stages.map(s => {
+    const u = used[s.key], left = s.hours - u;
+    const pct = s.hours ? Math.min(100, (u / s.hours) * 100) : 0;
+    const col = left < 0 ? "#991b1b" : "#9a3412";
+    return `
+      <div style="background:#fff7ed;border:1px solid #fed7aa;border-left:4px solid #fb923c;border-radius:8px;padding:11px 14px;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:#9a3412;font-weight:700;">${s.label}</div>
+        <div style="font-size:20px;font-weight:800;color:${col};margin:3px 0;">${u.toFixed(2)}<span style="font-size:12px;font-weight:600;color:#9a3412;"> / ${s.hours.toFixed(2)}h</span></div>
+        <div style="height:5px;background:#fed7aa;border-radius:3px;overflow:hidden;margin-bottom:5px;">
+          <div style="height:100%;width:${pct}%;background:${left<0?'#dc2626':'#fb923c'};"></div>
+        </div>
+        <div style="font-size:11px;color:${left<0?'#991b1b':'#6b7280'};font-weight:${left<0?'700':'400'};">
+          ${left < 0 ? Math.abs(left).toFixed(2) + "h over allocation" : left.toFixed(2) + "h still to deploy"}</div>
+        <div style="font-size:9px;color:#9a3412;margin-top:4px;">Weeks ${s.weeks.join(", ")} &bull; ${(s.hours/7.5).toFixed(0)} shifts of 7.5h</div>
+      </div>`;
+  }).join("");
+
+  const totAlloc = REFIT.stages.reduce((a, s) => a + s.hours, 0);
+  const totUsed  = Object.values(used).reduce((a, b) => a + b, 0) + unassigned;
+  document.getElementById("refit-summary").innerHTML = cards + `
+    <div style="background:#f8fafc;border:1px solid var(--border);border-left:4px solid #003865;border-radius:8px;padding:11px 14px;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--boots-navy);font-weight:700;">Whole intervention</div>
+      <div style="font-size:20px;font-weight:800;color:#003865;margin:3px 0;">${totUsed.toFixed(2)}<span style="font-size:12px;font-weight:600;color:#6b7280;"> / ${totAlloc.toFixed(2)}h</span></div>
+      <div style="font-size:11px;color:#6b7280;">${(totAlloc/7.5).toFixed(0)} funded shifts of 7.5h</div>
+      <div style="font-size:9px;color:#6b7280;margin-top:4px;">Gondola support ${REFIT.gondola.hours.toFixed(2)}h ${REFIT.gondola.confirmed ? "(credited separately)" : "(confirm it is on top)"}</div>
+    </div>`;
+
+  // The record: who was on a refit task, when
+  const log = document.getElementById("refit-log");
+  if (!shifts.length) {
+    log.innerHTML = `<div style="background:#f8fafc;border:1px dashed var(--border);border-radius:6px;padding:16px;text-align:center;color:var(--muted);font-size:12px;">
+      No refit shifts booked yet. Type <strong>R</strong> before a time in the rota, e.g. <strong>R 06:00-08:00</strong>, and it will be listed here.</div>`;
+  } else {
+    shifts.sort((a, b) => (a.tab - b.tab) || (DAY_KEYS.indexOf(a.day.toLowerCase()) - DAY_KEYS.indexOf(b.day.toLowerCase())));
+    const rows = shifts.map(r => `
+      <tr style="border-bottom:1px solid #f1f5f9;">
+        <td style="padding:5px 8px;white-space:nowrap;">${r.wkNum ? "Wk " + r.wkNum : "Week " + r.tab}</td>
+        <td style="padding:5px 8px;white-space:nowrap;">${r.day} ${r.dateLabel}</td>
+        <td style="padding:5px 8px;font-weight:600;color:var(--boots-navy);">${r.name}</td>
+        <td style="padding:5px 8px;font-size:10px;color:${r.group==='pharmacy'?'#003865':'#00827F'};">${r.group==='pharmacy'?'Pharmacy':'Retail'}</td>
+        <td style="padding:5px 8px;font-family:monospace;color:#9a3412;font-weight:700;">${r.shift}</td>
+        <td style="padding:5px 8px;text-align:right;font-weight:700;">${r.hrs.toFixed(2)}h</td>
+        <td style="padding:5px 8px;font-size:11px;color:${r.stage?'#6b7280':'#991b1b'};">${r.stage ? r.stage.label : "outside funded weeks"}</td>
+      </tr>`).join("");
+    log.innerHTML = `
+      <div style="font-size:12px;font-weight:700;color:var(--boots-navy);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Refit shifts booked &mdash; your record of who covered what</div>
+      <table style="border-collapse:collapse;width:100%;font-size:12px;">
+        <thead><tr style="background:#f1f5f9;color:var(--boots-navy);">
+          <th style="padding:6px 8px;text-align:left;">Week</th>
+          <th style="padding:6px 8px;text-align:left;">Day</th>
+          <th style="padding:6px 8px;text-align:left;">Colleague</th>
+          <th style="padding:6px 8px;text-align:left;">Team</th>
+          <th style="padding:6px 8px;text-align:left;">Shift</th>
+          <th style="padding:6px 8px;text-align:right;">Hours</th>
+          <th style="padding:6px 8px;text-align:left;">Stage</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr style="background:#9a3412;color:white;font-weight:700;">
+          <td colspan="5" style="padding:7px 8px;">TOTAL &mdash; ${shifts.length} refit booking${shifts.length===1?"":"s"}</td>
+          <td style="padding:7px 8px;text-align:right;">${totUsed.toFixed(2)}h</td>
+          <td style="padding:7px 8px;">${(totUsed/7.5).toFixed(2)} shifts</td>
+        </tr></tfoot>
+      </table>`;
+  }
+
+  // Role allocation, as the Additional Funding Tracker wants it
+  const nDur = REFIT.stages.find(s => s.key === "during").weeks.length;
+  document.getElementById("refit-roles").innerHTML = `
+    <div style="font-size:12px;font-weight:700;color:var(--boots-navy);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Funding as allocated (for the tracker)</div>
+    <table style="border-collapse:collapse;width:100%;font-size:12px;">
+      <thead><tr style="background:#f1f5f9;color:var(--boots-navy);">
+        <th style="padding:6px 8px;text-align:left;">Role</th>
+        <th style="padding:6px 8px;text-align:right;">Pre</th>
+        <th style="padding:6px 8px;text-align:right;">Per week</th>
+        <th style="padding:6px 8px;text-align:right;">During (${nDur} wks)</th>
+        <th style="padding:6px 8px;text-align:right;">Post</th>
+        <th style="padding:6px 8px;text-align:right;">Total</th>
+        <th style="padding:6px 8px;text-align:right;">Shifts</th>
+      </tr></thead>
+      <tbody>${REFIT.roles.map(r => {
+        const t = r.pre + r.perWeek * nDur + r.post;
+        return `<tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:5px 8px;font-weight:600;color:var(--boots-navy);">${r.role}</td>
+          <td style="padding:5px 8px;text-align:right;">${r.pre.toFixed(1)}</td>
+          <td style="padding:5px 8px;text-align:right;">${r.perWeek.toFixed(1)}</td>
+          <td style="padding:5px 8px;text-align:right;">${(r.perWeek*nDur).toFixed(1)}</td>
+          <td style="padding:5px 8px;text-align:right;">${r.post.toFixed(1)}</td>
+          <td style="padding:5px 8px;text-align:right;font-weight:700;">${t.toFixed(1)}h</td>
+          <td style="padding:5px 8px;text-align:right;color:#6b7280;">${(t/7.5).toFixed(0)}</td></tr>`;
+      }).join("")}</tbody>
+    </table>`;
 }
 
 const _baseRecalc = recalcAll;
